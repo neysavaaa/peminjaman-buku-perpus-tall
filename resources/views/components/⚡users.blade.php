@@ -361,7 +361,7 @@ new class extends Component
 
             <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
                 @forelse ($this->users as $user)
-                <tr wire:key="user-{{ $user->id }}">
+                <tr class="border-b hover:bg-gray-50 dark:hover:bg-zinc-800" wire:key="user-{{ $user->id }}">
 
                     <td class="px-4 py-3">
                         {{ $user->name }}

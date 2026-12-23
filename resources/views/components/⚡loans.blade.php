@@ -28,6 +28,8 @@ new class extends Component
 
     public ?int $loanId = null;
 
+    public ?int $detailLoanId = null;
+
     public ?int $book_id = null;
 
     public string $staffBookSearch = '';
@@ -134,6 +136,28 @@ new class extends Component
             ? Loan::with(['book', 'user'])->find($this->loanId)
             : null;
     }
+
+    #[Computed]
+    public function detailLoan()
+    {
+        return $this->detailLoanId
+            ? Loan::with(['book', 'user', 'petugas'])->find($this->detailLoanId)
+            : null;
+    }
+
+public function showDetail(int $id): void
+{
+    $loan = Loan::findOrFail($id);
+
+    abort_unless(
+        $this->isStaff || $loan->user_id === auth()->id(),
+        403
+    );
+
+    $this->detailLoanId = $loan->id;
+
+    Flux::modal('transaction-detail')->show();
+}
 
     // ==========================================
     // MEMBER: AJUKAN PEMINJAMAN
@@ -1012,6 +1036,14 @@ new class extends Component
                         {{-- Aksi --}}
                         <td class="px-4 py-3">
                             <div class="flex justify-end gap-2">
+                                <flux:button
+                                    size="sm"
+                                    variant="ghost"
+                                    icon="eye"
+                                    wire:click="showDetail({{ $loan->id }})"
+                                >
+                                    Detail
+                                </flux:button>
                                 @if ($this->isStaff)
                                     @if ($loan->status === 'menunggu')
                                         <flux:button
@@ -1069,6 +1101,182 @@ new class extends Component
     <div class="mt-4">
         {{ $this->loans->links() }}
     </div>
+
+
+    {{-- Modal detail transaksi --}}
+    <flux:modal
+        name="transaction-detail"
+        style="width: 95vw; max-width: 500px;"
+    >
+        @if ($this->detailLoan)
+            <div class="space-y-5">
+
+                {{-- Header --}}
+                <div class="border-b border-zinc-200 pb-4 dark:border-zinc-700">
+                    <flux:heading size="xl">
+                        Detail Transaksi
+                    </flux:heading>
+
+                    <flux:text size="sm" class="mt-1">
+                        Informasi lengkap peminjaman buku.
+                    </flux:text>
+                </div>
+
+                {{-- Informasi Buku --}}
+                <div class="rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+                    <h3 class="mb-5 text-sm font-semibold text-zinc-900 dark:text-white">
+                        Informasi Buku
+                    </h3>
+
+                    <div class="flex items-start" style="gap: 32px;">
+                        {{-- Gambar Buku --}}
+                        <div class="w-fit shrink-0">
+                            @if ($this->detailLoan->book->gambar)
+                                <img
+                                    src="{{ $this->detailLoan->book->gambar }}"
+                                    alt="{{ $this->detailLoan->book->title }}"
+                                    style="width: 100px !important; height: 210px !important; min-width: 150px !important; max-width: 60px !important; object-fit: cover !important;"
+                                    class="block rounded-md shadow-sm"
+                                />
+                            @else
+                                <div class="flex h-[90px] w-[60px] items-center justify-center rounded-md bg-zinc-100 dark:bg-zinc-800">
+                                    <flux:icon name="book-open" class="size-5 text-zinc-400" />
+                                </div>
+                            @endif
+                        </div>
+
+                        {{-- Detail Buku --}}
+                        <div class="min-w-0 flex-1 space-y-4 text-sm">
+                            <div>
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                                    Judul buku:
+                                </p>
+                                <p class="mt-1 font-semibold text-zinc-900 dark:text-white">
+                                    {{ $this->detailLoan->book->title }}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                                    Penulis:
+                                </p>
+                                <p class="mt-1 text-zinc-800 dark:text-zinc-200">
+                                    {{ $this->detailLoan->book->author ?? '-' }}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                                    Penerbit:
+                                </p>
+                                <p class="mt-1 text-zinc-800 dark:text-zinc-200">
+                                    {{ $this->detailLoan->book->publisher ?? '-' }}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                                    Kode transaksi:
+                                </p>
+                                <p class="mt-1 font-medium text-zinc-800 dark:text-zinc-200">
+                                    {{ $this->detailLoan->kode ?? $this->detailLoan->id }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Detail transaksi --}}
+                <div class="space-y-3">
+                    <flux:heading size="lg">
+                        Informasi Peminjaman
+                    </flux:heading>
+
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+                        <div class="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800">
+                            <div class="text-xs text-zinc-500">
+                                Nama Peminjam
+                            </div>
+                            <div class="mt-1 text-sm font-medium">
+                                {{ $this->detailLoan->user->name }}
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800">
+                            <div class="text-xs text-zinc-500">
+                                Petugas
+                            </div>
+                            <div class="mt-1 text-sm font-medium">
+                                {{ $this->detailLoan->petugas?->name ?? '-' }}
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800">
+                            <div class="text-xs text-zinc-500">
+                                Tanggal Peminjaman
+                            </div>
+                            <div class="mt-1 text-sm font-medium">
+                                {{ $this->detailLoan->tanggal_pinjam->format('d M Y') }}
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800">
+                            <div class="text-xs text-zinc-500">
+                                Batas Pengembalian
+                            </div>
+                            <div class="mt-1 text-sm font-medium">
+                                {{ $this->detailLoan->tanggal_kembali->format('d M Y') }}
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800">
+                            <div class="text-xs text-zinc-500">
+                                Tanggal Dikembalikan
+                            </div>
+                            <div class="mt-1 text-sm font-medium">
+                                {{ $this->detailLoan->tanggal_dikembalikan?->format('d M Y') ?? '-' }}
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800">
+                            <div class="text-xs text-zinc-500">
+                                Total Denda
+                            </div>
+                            <div class="mt-1 text-sm font-semibold {{ $this->detailLoan->total_denda > 0 ? 'text-red-600' : 'text-zinc-900 dark:text-white' }}">
+                                {{ $this->detailLoan->total_denda > 0
+                                    ? 'Rp '.number_format($this->detailLoan->total_denda, 0, ',', '.')
+                                    : 'Rp 0' }}
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                {{-- Catatan --}}
+                <div class="rounded-xl border border-zinc-200 p-3 dark:border-zinc-700">
+                    <div class="text-xs font-medium text-zinc-500">
+                        Catatan Pengembalian
+                    </div>
+
+                    <p class="mt-2 whitespace-pre-line text-sm text-zinc-700 dark:text-zinc-300">
+                        {{ $this->detailLoan->keterangan ?: 'Tidak ada catatan.' }}
+                    </p>
+                </div>
+
+                {{-- Tombol tutup --}}
+                <div class="flex justify-end" style="margin-top: 24px;">
+                    <flux:modal.close>
+                        <flux:button variant="ghost">
+                            Tutup
+                        </flux:button>
+                    </flux:modal.close>
+                </div>
+
+            </div>
+        @endif
+    </flux:modal>
+
 
     {{-- Modal tambah transaksi petugas --}}
     @if ($this->isPetugas)

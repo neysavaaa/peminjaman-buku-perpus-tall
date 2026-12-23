@@ -324,53 +324,53 @@ new class extends Component
     </div>
 
     {{-- Tabel --}}
-    <div class="overflow-x-auto border rounded-xl">
+    <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
 
-        <table class="w-full border-collapse">
+        <table class="w-full text-sm">
 
-            <thead class="bg-gray-100 dark:bg-zinc-800">
-                <tr class="text-left border-b">
-                    <th class="p-3">{{ __('reports.number') }}</th>
-                    <th class="p-3">{{ __('reports.code') }}</th>
-                    <th class="p-3">{{ __('reports.borrower') }}</th>
-                    <th class="p-3">{{ __('reports.book') }}</th>
-                    <th class="p-3">{{ __('reports.borrow_date') }}</th>
-                    <th class="p-3">{{ __('reports.return_date') }}</th>
-                    <th class="p-3">{{ __('reports.fine') }}</th>
-                    <th class="p-3">{{ __('reports.status') }}</th>
+            <thead class="bg-zinc-50 dark:bg-zinc-800">
+                <tr class="bg-zinc-50 dark:bg-zinc-800">
+                    <th class="px-4 py-3 text-left font-medium">{{ __('reports.number') }}</th>
+                    <th class="px-4 py-3 text-left font-medium">{{ __('reports.code') }}</th>
+                    <th class="px-4 py-3 text-left font-medium">{{ __('reports.borrower') }}</th>
+                    <th class="px-4 py-3 text-left font-medium">{{ __('reports.book') }}</th>
+                    <th class="px-4 py-3 text-left font-medium">{{ __('reports.borrow_date') }}</th>
+                    <th class="px-4 py-3 text-left font-medium">{{ __('reports.return_date') }}</th>
+                    <th class="px-4 py-3 text-left font-medium">{{ __('reports.fine') }}</th>
+                    <th class="px-4 py-3 text-left font-medium">{{ __('reports.status') }}</th>
                 </tr>
             </thead>
 
-            <tbody>
+            <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
                 @forelse ($this->getLoans() as $index => $loan)
 
                     <tr class="border-b hover:bg-gray-50 dark:hover:bg-zinc-800">
 
-                        <td class="p-3">{{ $index + 1 }}</td>
+                        <td class="px-4 py-3">{{ $index + 1 }}</td>
 
-                        <td class="p-3">{{ $loan->kode }}</td>
+                        <td class="px-4 py-3">{{ $loan->kode }}</td>
 
-                        <td class="p-3">
+                        <td class="px-4 py-3">
                             {{ $loan->user->name ?? '-' }}
                         </td>
 
-                        <td class="p-3">
+                        <td class="px-4 py-3">
                             {{ $loan->book->title ?? '-' }}
                         </td>
 
-                        <td class="p-3">
+                        <td class="px-4 py-3">
                             {{ $loan->tanggal_pinjam }}
                         </td>
 
-                        <td class="p-3">
+                        <td class="px-4 py-3">
                             {{ $loan->tanggal_kembali }}
                         </td>
 
-                        <td class="p-3">
+                        <td class="px-4 py-3">
                             Rp {{ number_format($loan->total_denda, 0, ',', '.') }}
                         </td>
 
-                        <td class="p-3">
+                        <td class="px-4 py-3">
                             {{ ucfirst($loan->status) }}
                         </td>
 
@@ -379,7 +379,7 @@ new class extends Component
                 @empty
 
                     <tr>
-                        <td colspan="8" class="p-5 text-center text-gray-500">
+                        <td colspan="9" class="px-4 py-8 text-center text-zinc-500">
                             {{ __('reports.no_data') }}
                         </td>
                     </tr>

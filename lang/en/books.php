@@ -34,6 +34,7 @@ return [
     'year' => 'Publication Year',
     'status' => 'Status',
     'stock' => 'Stock',
+    'table_image' => 'Image',
 
     'available' => 'Available',
     'unavailable' => 'Unavailable',

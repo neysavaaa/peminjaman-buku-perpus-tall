@@ -33,6 +33,7 @@ return [
     'category' => 'Kategori',
     'year' => 'Tahun terbit',
     'status' => 'Status',
+    'table_image' => 'Gambar',
     'stock' => 'Stok',
 
     'available' => 'Tersedia',

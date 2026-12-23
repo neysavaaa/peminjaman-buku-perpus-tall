@@ -7,10 +7,11 @@
     use App\Models\Loan;
     use Flux\Flux;
     use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+    use Illuminate\Support\Facades\Storage;
+    use Illuminate\Support\Str;
     use Illuminate\Database\Eloquent\Collection;
     use Illuminate\Support\Facades\DB;
     use Illuminate\Support\Facades\Log;
-    use Illuminate\Support\Str;
     use Illuminate\Validation\Rule;
     use Livewire\Attributes\Computed;
     use Livewire\Attributes\Url;
@@ -561,10 +562,10 @@
 
     ?>
 
-    <div class="space-y-6">
+    <div class="flex flex-col gap-8">
 
         {{-- HEADER --}}
-        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div class="flex flex-col justify-between gap-4 pb-2 sm:flex-row sm:items-center">
             <div class="space-y-1">
                 <flux:heading size="xl">
                     {{ __('inventory.title') }}
@@ -575,7 +576,7 @@
                 </flux:text>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-3">
             {{-- TOMBOL KEMBALI --}}
             <flux:button
                 variant="ghost"
@@ -597,33 +598,85 @@
         </div>
 
         {{-- INFORMASI BUKU --}}
-        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
-            <div class="flex items-start gap-4">
-                <div class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800">
-                    <flux:icon name="book-open" class="size-6 text-zinc-600 dark:text-zinc-300" />
+        <div class="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-zinc-700 dark:bg-zinc-900">
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-start">
+
+                {{-- COVER BUKU --}}
+                <div class="shrink-0">
+                    @if ($book->gambar)
+                        <img
+                            src="{{ Str::startsWith($book->gambar, ['http://', 'https://'])
+                                ? $book->gambar
+                                : Storage::disk('public')->url($book->gambar) }}"
+                            alt="Sampul {{ $book->title }}"
+                            class="h-40 w-28 rounded-lg border border-zinc-200 bg-zinc-50 object-cover shadow-sm dark:border-zinc-700 dark:bg-zinc-800"
+                            loading="lazy"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                        />
+
+                        <div class="hidden h-40 w-28 items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800">
+                            <flux:icon name="book-open" class="size-8 text-zinc-400" />
+                        </div>
+                    @else
+                        <div class="flex h-40 w-28 items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800">
+                            <flux:icon name="book-open" class="size-8 text-zinc-400" />
+                        </div>
+                    @endif
                 </div>
 
-                <div class="min-w-0 flex-1">
-                    <flux:heading size="lg">
-                        {{ $book->title }}
-                    </flux:heading>
+                {{-- DETAIL BUKU --}}
+                <div class="min-w-0 flex-1 space-y-4">
 
-                    <flux:text class="mt-1">
-                        {{ $book->author }} · {{ $book->publisher ?: '-' }}
-                    </flux:text>
+                    <div>
+                        <flux:heading size="lg">
+                            {{ $book->title }}
+                        </flux:heading>
 
-                    <div class="mt-3 flex flex-wrap gap-2">
+                        <flux:text size="sm" class="mt-1">
+                            {{ $book->published_year ?? '-' }}
+                        </flux:text>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+                        <div>
+                            <flux:text size="xs" class="text-zinc-500">
+                                {{ __('inventory.author') }}
+                            </flux:text>
+
+                            <flux:text class="font-medium">
+                                {{ $book->author ?: '-' }}
+                            </flux:text>
+                        </div>
+
+                        <div>
+                            <flux:text size="xs" class="text-zinc-500">
+                                Penerbit
+                            </flux:text>
+
+                            <flux:text class="font-medium">
+                                {{ $book->publisher ?: '-' }}
+                            </flux:text>
+                        </div>
+
+                    </div>
+
+                    <div class="pt-1">
                         <flux:badge color="zinc">
+                            <flux:icon name="book-open" class="mr-1 size-3.5" />
+
                             {{ __('inventory.total_copies') }}:
                             {{ number_format($this->stats['total']) }}
                         </flux:badge>
                     </div>
+
                 </div>
             </div>
         </div>
 
+
         {{-- STATISTIK --}}
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
 
             <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
                 <div class="flex items-center justify-between">
@@ -687,10 +740,11 @@
         </div>
 
         {{-- SCAN BARCODE --}}
-        <div class="space-y-4 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
+        <div class="flex flex-col gap-6 rounded-xl border border-zinc-200 bg-white p-6 sm:p-7 dark:border-zinc-700 dark:bg-zinc-900">
 
             <div class="flex items-center gap-3">
                 <div class="flex size-11 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800">
+                    <flux:icon name="magnifying-glass" class="size-5 text-zinc-600 dark:text-zinc-300" />
                 </div>
 
                 <div>
@@ -704,7 +758,7 @@
                 </div>
             </div>
 
-            <form wire:submit="findBarcode" class="flex flex-col gap-3 sm:flex-row">
+            <form wire:submit="findBarcode" class="flex flex-col gap-4 sm:flex-row sm:items-end">
 
                 <div class="flex-1">
                     <flux:input
@@ -847,7 +901,7 @@
         </div>
 
         {{-- DAFTAR INVENTARIS --}}
-        <div class="space-y-4">
+        <div class="flex flex-col gap-7">
 
             <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                 <div>
@@ -862,8 +916,8 @@
             </div>
 
             {{-- PENCARIAN DAN FILTER --}}
-            <div class="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
-                <div class="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_220px_190px]">
+            <div class="rounded-xl border border-zinc-200 bg-white p-6 sm:p-7 dark:border-zinc-700 dark:bg-zinc-900">
+                <div class="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_220px_190px]">
 
                     <flux:input
                         wire:model.live.debounce.300ms="search"
@@ -907,36 +961,36 @@
                     <table class="w-full text-sm">
 
                         <thead class="bg-zinc-50 dark:bg-zinc-800">
-                            <tr>
-                                <th class="px-4 py-3 text-left font-medium">
+                            <tr class="bg-zinc-50 dark:bg-zinc-800">
+                                <th class="px-5 py-4 text-left font-medium">
                                     {{ __('inventory.book_title') }}
                                 </th>
 
-                                <th class="px-4 py-3 text-left font-medium">
+                                <th class="px-5 py-4 text-left font-medium">
                                     {{ __('inventory.author') }}
                                 </th>
 
-                                <th class="px-4 py-3 text-left font-medium">
+                                <th class="px-5 py-4 text-left font-medium">
                                     {{ __('inventory.barcode') }}
                                 </th>
 
-                                <th class="px-4 py-3 text-left font-medium">
+                                <th class="px-5 py-4 text-left font-medium">
                                     {{ __('inventory.batch') }}
                                 </th>
 
-                                <th class="px-4 py-3 text-left font-medium">
+                                <th class="px-5 py-4 text-left font-medium">
                                     {{ __('inventory.condition') }}
                                 </th>
 
-                                <th class="px-4 py-3 text-left font-medium">
+                                <th class="px-5 py-4 text-left font-medium">
                                     {{ __('inventory.status') }}
                                 </th>
 
-                                <th class="px-4 py-3 text-left font-medium">
+                                <th class="px-5 py-4 text-left font-medium">
                                     {{ __('inventory.location') }}
                                 </th>
 
-                                <th class="px-4 py-3 text-left font-medium">
+                                <th class="px-5 py-4 text-left font-medium">
                                     {{ __('inventory.actions') }}
                                 </th>
                             </tr>
@@ -948,27 +1002,25 @@
 
                                 <tr wire:key="inventory-item-{{ $item->id }}">
 
-                                    <td class="px-4 py-4">
-                                        <div class="min-w-40">
-                                            <div class="px-4 py-3 text-zinc-600 dark:text-zinc-300">
-                                                {{ $book->title }}
-                                            </div>
+                                    <td class="px-5 py-5">
+                                        <div class="min-w-40 font-medium text-zinc-700 dark:text-zinc-200">
+                                            {{ $book->title }}
                                         </div>
                                     </td>
 
-                                    <td class="px-4 py-4">
+                                    <td class="px-5 py-5">
                                         <span class="rounded-md bg-zinc-100 px-2 py-1 font-mono text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                                             {{ $book->author }}
                                         </span>
                                     </td>
 
-                                    <td class="px-4 py-4">
+                                    <td class="px-5 py-5">
                                         <span class="rounded-md bg-zinc-100 px-2 py-1 font-mono text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                                             {{ $item->barcode }}
                                         </span>
                                     </td>
 
-                                    <td class="px-4 py-4">
+                                    <td class="px-5 py-5">
                                         <flux:badge size="sm" color="zinc">
                                             {{ $item->purchaseBatch?->code ?? '-' }}
                                         </flux:badge>
@@ -1031,7 +1083,7 @@
                             @empty
 
                                 <tr>
-                                    <td colspan="7" class="px-4 py-12 text-center">
+                                    <td colspan="8" class="px-5 py-12 text-center">
                                         <div class="flex flex-col items-center gap-2">\
 
                                             <flux:heading size="sm">
@@ -1064,7 +1116,7 @@
         </div>
 
         {{-- RIWAYAT BATCH --}}
-        <div class="space-y-4">
+        <div class="space-y-6">
 
             <div>
                 <flux:heading size="lg">
@@ -1289,7 +1341,7 @@
         </flux:modal>
         {{-- MODAL HAPUS EKSEMPLAR --}}
         <flux:modal name="confirm-delete-item" class="min-w-[22rem]">
-            <div class="space-y-6">
+            <div class="space-y-8">
 
                 <div>
                     <flux:heading size="lg">

@@ -244,6 +244,7 @@ new class extends Component
         </div>
     </flux:card>
 
+
     {{-- Tables --}}
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
 
@@ -258,32 +259,34 @@ new class extends Component
                 </flux:text>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm text-start">
-                    <thead>
-                        <tr class="border-b border-zinc-200 text-zinc-500 dark:border-zinc-700">
-                            <th class="py-3 text-start">
+            <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
+                <table class="w-full text-sm">
+                    <thead class="bg-zinc-50 dark:bg-zinc-800">
+                        <tr>
+                            <th class="px-4 py-3 text-left font-medium">
                                 {{ __('analytics.member') }}
                             </th>
-                            <th class="py-3 text-center">
+                            <th class="px-4 py-3 text-center font-medium">
                                 {{ __('analytics.loan_count') }}
                             </th>
-                            <th class="py-3 text-end">
+                            <th class="px-4 py-3 text-right font-medium">
                                 {{ __('analytics.last_loan') }}
                             </th>
                         </tr>
                     </thead>
 
-                    <tbody>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
                         @forelse ($this->anggotaTeraktif as $anggota)
-                            <tr class="border-b border-zinc-100 dark:border-zinc-800">
-                                <td class="py-3 font-medium">
+                            <tr wire:key="analytics-member-{{ $anggota->id }}">
+                                <td class="px-4 py-3 font-medium">
                                     {{ $anggota->name }}
                                 </td>
-                                <td class="py-3 text-center">
+
+                                <td class="px-4 py-3 text-center">
                                     {{ $anggota->total_peminjaman }}
                                 </td>
-                                <td class="py-3 text-end text-zinc-500">
+
+                                <td class="px-4 py-3 text-right text-zinc-600 dark:text-zinc-300">
                                     {{ $anggota->peminjaman_terakhir
                                         ? Carbon::parse($anggota->peminjaman_terakhir)->format('d/m/Y')
                                         : '-' }}
@@ -291,7 +294,7 @@ new class extends Component
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3" class="py-6 text-center text-zinc-500">
+                                <td colspan="3" class="px-4 py-8 text-center text-zinc-500">
                                     {{ __('analytics.no_members') }}
                                 </td>
                             </tr>
@@ -312,38 +315,40 @@ new class extends Component
                 </flux:text>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm text-start">
-                    <thead>
-                        <tr class="border-b border-zinc-200 text-zinc-500 dark:border-zinc-700">
-                            <th class="py-3 text-start">
+            <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
+                <table class="w-full text-sm">
+                    <thead class="bg-zinc-50 dark:bg-zinc-800">
+                        <tr>
+                            <th class="px-4 py-3 text-left font-medium">
                                 {{ __('analytics.book_title') }}
                             </th>
-                            <th class="py-3 text-start">
+                            <th class="px-4 py-3 text-left font-medium">
                                 {{ __('analytics.author') }}
                             </th>
-                            <th class="py-3 text-end">
+                            <th class="px-4 py-3 text-right font-medium">
                                 {{ __('analytics.borrowed') }}
                             </th>
                         </tr>
                     </thead>
 
-                    <tbody>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
                         @forelse ($this->bukuTerpopuler as $buku)
-                            <tr class="border-b border-zinc-100 dark:border-zinc-800">
-                                <td class="py-3 font-medium">
+                            <tr wire:key="analytics-book-{{ $buku->id }}">
+                                <td class="px-4 py-3 font-medium">
                                     {{ $buku->title }}
                                 </td>
-                                <td class="py-3 text-zinc-500">
+
+                                <td class="px-4 py-3 text-zinc-600 dark:text-zinc-300">
                                     {{ $buku->author }}
                                 </td>
-                                <td class="py-3 text-end">
+
+                                <td class="px-4 py-3 text-right">
                                     {{ $buku->total_peminjaman }}
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3" class="py-6 text-center text-zinc-500">
+                                <td colspan="3" class="px-4 py-8 text-center text-zinc-500">
                                     {{ __('analytics.no_books') }}
                                 </td>
                             </tr>
@@ -354,5 +359,6 @@ new class extends Component
         </flux:card>
 
     </div>
+
 
 </div>
