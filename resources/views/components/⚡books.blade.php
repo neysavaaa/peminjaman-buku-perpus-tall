@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Models\Book;
@@ -257,7 +256,7 @@ new class extends Component
                         BookItem::create([
                             'book_id' => $book->id,
                             'purchase_batch_id' => $batch->id,
-                            'barcode' => 'BK-'.Str::upper((string) Str::ulid()),
+                            'barcode' => 'BK'.Str::upper((string) Str::ulid()),
                             'condition' => $validated['initialCondition'],
                             'status' => 'tersedia',
                             'location' => $validated['initialLocation'] ?: null,
@@ -520,12 +519,12 @@ new class extends Component
                                     <img
                                         src="{{ Str::startsWith($book->gambar, ['http://', 'https://']) ? $book->gambar : Storage::url($book->gambar) }}"
                                         alt="Sampul {{ $book->title }}"
-                                        class="h-[20px] w-[14] rounded-md border border-zinc-200 object-cover shadow-sm dark:border-zinc-700"
+                                        class="h-[105px] w-[75px] shrink-0 rounded-lg border border-zinc-200 object-cover shadow-sm dark:border-zinc-700"
                                         loading="lazy"
                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
                                     >
 
-                                    <div class="hidden h-16 w-12 items-center justify-center rounded-md border border-dashed border-zinc-300 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800">
+                                    <div class="hidden h-[105px] w-[75px] items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800">
                                         <span class="text-xs text-zinc-400">No img</span>
                                     </div>
                                 @else

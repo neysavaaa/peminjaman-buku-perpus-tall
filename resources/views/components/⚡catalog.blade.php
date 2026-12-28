@@ -4,6 +4,7 @@ use App\Models\Book;
 use App\Models\BookItem;
 use App\Models\Category;
 use App\Models\Loan;
+use Illuminate\Support\Facades\Storage;
 use Flux\Flux;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -337,13 +338,33 @@ new class extends Component
                 class="flex flex-col overflow-hidden p-0"
                 >
                 {{-- Gambar buku --}}
+                @php
+                    $gambar = $book->gambar;
+
+                    $gambarUrl = null;
+
+                    if ($gambar) {
+                        if (Str::startsWith($gambar, ['http://', 'https://'])) {
+                            $gambarUrl = $gambar;
+                        } elseif (Storage::disk('public')->exists($gambar)) {
+                            $gambarUrl = Storage::disk('public')->url($gambar);
+                        }
+                    }
+                @endphp
+
                 <div class="overflow-hidden bg-zinc-100 dark:bg-zinc-800">
-                    <img
-                        src="{{ $book->gambar ?: 'https://placehold.co/300x450?text=No+Image' }}"
-                        alt="Cover {{ $book->title }}"
-                        class="h-40 w-full object-cover transition-transform duration-300 hover:scale-105 sm:h-48"
-                        loading="lazy"
-                    >
+                    @if ($gambarUrl)
+                        <img
+                            src="{{ $gambarUrl }}"
+                            alt="Cover {{ $book->title }}"
+                            class="h-40 w-full object-cover transition-transform duration-300 hover:scale-105 sm:h-48"
+                            loading="lazy"
+                        >
+                    @else
+                        <div class="flex h-40 w-full items-center justify-center sm:h-48">
+                            <span class="text-sm text-zinc-500">No Image</span>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="flex flex-1 flex-col p-4">

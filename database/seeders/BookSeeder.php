@@ -26,29 +26,42 @@ class BookSeeder extends Seeder
 
             $categoryIds = Category::query()->pluck('id');
 
+            if ($categoryIds->isEmpty()) {
+                throw new \RuntimeException(
+                    'Kategori buku belum tersedia. Jalankan CategorySeeder terlebih dahulu.'
+                );
+            }
+
             Book::factory()
-                ->count(15)
+                ->count(200)
                 ->sequence(fn () => [
                     'category_id' => $categoryIds->random(),
+                    'stock' => 0,
                 ])
                 ->create()
                 ->each(function (Book $book) use ($batch): void {
-                    $stock = (int) $book->stock;
+                    $stock = random_int(11, 20);
+
+                    $items = [];
 
                     for ($i = 1; $i <= $stock; $i++) {
-                        BookItem::create([
+                        $items[] = [
                             'book_id' => $book->id,
                             'purchase_batch_id' => $batch->id,
-                            'barcode' => sprintf(
-                                'SEED-B%d-%04d-%s',
-                                $book->id,
-                                $i,
-                                Str::upper(Str::random(5))
-                            ),
+                            'barcode' => 'BK'.Str::upper((string) Str::ulid()),
                             'condition' => 'baik',
                             'status' => 'tersedia',
-                        ]);
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ];
                     }
+
+                    BookItem::insert($items);
+
+                    // Sinkronkan total stok buku
+                    $book->update([
+                        'stock' => $stock,
+                    ]);
                 });
         });
     }

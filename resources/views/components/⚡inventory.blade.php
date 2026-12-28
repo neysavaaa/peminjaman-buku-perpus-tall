@@ -282,7 +282,7 @@
                         BookItem::create([
                             'book_id' => $book->id,
                             'purchase_batch_id' => $batch->id,
-                            'barcode' => 'BK-'.Str::upper((string) Str::ulid()),
+                            'barcode' => 'BK'.Str::upper((string) Str::ulid()),
                             'condition' => $validated['initialCondition'],
                             'status' => 'tersedia',
                             'location' => $validated['initialLocation'] ?: null,
@@ -609,7 +609,7 @@
                                 ? $book->gambar
                                 : Storage::disk('public')->url($book->gambar) }}"
                             alt="Sampul {{ $book->title }}"
-                            class="h-40 w-28 rounded-lg border border-zinc-200 bg-zinc-50 object-cover shadow-sm dark:border-zinc-700 dark:bg-zinc-800"
+                            class="h-[105px] w-[75px] shrink-0 rounded-lg border border-zinc-200 object-cover shadow-sm dark:border-zinc-700"
                             loading="lazy"
                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
                         />
@@ -647,9 +647,6 @@
                             <flux:text class="font-medium">
                                 {{ $book->author ?: '-' }}
                             </flux:text>
-                        </div>
-
-                        <div>
                             <flux:text size="xs" class="text-zinc-500">
                                 Penerbit
                             </flux:text>
@@ -1130,40 +1127,40 @@
 
             <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm">
+                <div class="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-700">
+                    <table class="w-full divide-y divide-zinc-200 text-sm dark:divide-zinc-700">
 
                         <thead class="bg-zinc-50 dark:bg-zinc-800">
                             <tr>
-                                <th class="px-4 py-3 text-left font-medium text-zinc-600 dark:text-zinc-300">
+                                <th class="px-4 py-3 text-left font-medium">
                                     {{ __('inventory.batch_code') }}
                                 </th>
 
-                                <th class="px-4 py-3 text-left font-medium text-zinc-600 dark:text-zinc-300">
+                                <th class="px-4 py-3 text-left font-medium">
                                     {{ __('inventory.date') }}
                                 </th>
 
-                                <th class="px-4 py-3 text-left font-medium text-zinc-600 dark:text-zinc-300">
+                                <th class="px-4 py-3 text-left font-medium">
                                     {{ __('inventory.supplier') }}
                                 </th>
 
-                                <th class="px-4 py-3 text-center font-medium text-zinc-600 dark:text-zinc-300">
+                                <th class="px-4 py-3 text-right font-medium">
                                     {{ __('inventory.item_count') }}
                                 </th>
                             </tr>
                         </thead>
 
-                        <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
+                        <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
 
                             @forelse ($this->batches as $batch)
 
-                                <tr wire:key="batch-{{ $batch->id }}" class="hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+                                <tr wire:key="batch-{{ $batch->id }}">
 
-                                    <td class="px-4 py-4 font-mono text-xs">
+                                    <td class="px-4 py-3">
                                         {{ $batch->code }}
                                     </td>
 
-                                    <td class="px-4 py-4 text-zinc-600 dark:text-zinc-400">
+                                    <td class="px-4 py-3 text-zinc-600 dark:text-zinc-400">
                                         {{ $batch->purchased_at?->format('d/m/Y') ?? '-' }}
                                     </td>
 

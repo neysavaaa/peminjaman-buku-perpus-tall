@@ -17,7 +17,7 @@ class BookItemFactory extends Factory
         return [
             'book_id' => Book::factory(),
             'purchase_batch_id' => PurchaseBatch::factory(),
-            'barcode' => 'BK-'.fake()->unique()->numerify('##########'),
+            'barcode' => 'BK'.fake()->unique()->numerify('##########'),
             'condition' => 'baik',
             'status' => 'tersedia',
             'location' => null,
