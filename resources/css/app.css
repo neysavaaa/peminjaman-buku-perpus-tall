@@ -62,6 +62,21 @@ select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
 
+/* Ukuran ikon ketika sidebar diperkecil */
+@media (min-width: 1024px) {
+    [data-flux-sidebar-collapsed-desktop] a svg {
+        width: 1.4rem;
+        height: 1.4rem;
+    }
+}
+/* Sidebar collapsed */
+@media (min-width: 1024px) {
+    [data-flux-sidebar-collapsed-desktop] a svg {
+        width: 1.4rem;
+        height: 1.4rem;
+    }
+}
+
 /* \[:where(&)\]:size-4 {
     @apply size-4;
 } */

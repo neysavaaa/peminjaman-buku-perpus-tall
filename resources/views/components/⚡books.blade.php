@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Models\Book;
@@ -44,7 +45,6 @@ new class extends Component
 
     public ?int $published_year = null;
 
-    // Data inventaris awal
     public int $quantity = 1;
 
     public string $purchased_at = '';
@@ -116,7 +116,6 @@ new class extends Component
         return Category::orderBy('name')->get();
     }
 
-    // Membuka modal tambah buku
     public function create(): void
     {
         $this->reset(self::FIELDS);
@@ -137,7 +136,6 @@ new class extends Component
         Flux::modal('book-form')->show();
     }
 
-    // Membuka modal edit buku
     public function edit(int $id): void
     {
         $book = Book::findOrFail($id);
@@ -159,7 +157,6 @@ new class extends Component
         Flux::modal('book-form')->show();
     }
 
-    // Menyimpan buku sekaligus inventaris awal
     public function save(): void
     {
         $isCreating = $this->bookId === null;
@@ -186,7 +183,6 @@ new class extends Component
             ],
         ];
 
-        // Validasi inventaris hanya saat menambahkan buku baru
         if ($isCreating) {
             $rules = array_merge($rules, [
                 'quantity' => ['required', 'integer', 'min:1', 'max:500'],
@@ -216,7 +212,6 @@ new class extends Component
         $gambarPath = null;
 
         try {
-            // Upload gambar baru jika ada
             if ($this->gambar) {
                 $gambarBaru = $this->gambar->store('books', 'public');
                 $gambarPath = $gambarBaru;
@@ -233,7 +228,6 @@ new class extends Component
                 &$gambarLama
             ) {
                 if ($isCreating) {
-                    // 1. Membuat data buku
                     $book = Book::create([
                         'gambar' => $gambarPath,
                         'title' => $validated['title'],
@@ -243,7 +237,6 @@ new class extends Component
                         'published_year' => $validated['published_year'],
                     ]);
 
-                    // 2. Membuat batch pembelian
                     $batch = PurchaseBatch::create([
                         'code' => 'PB-'.Str::upper((string) Str::ulid()),
                         'purchased_at' => $validated['purchased_at'],
@@ -251,7 +244,6 @@ new class extends Component
                         'notes' => $validated['notes'] ?: null,
                     ]);
 
-                    // 3. Membuat eksemplar fisik
                     for ($i = 1; $i <= (int) $validated['quantity']; $i++) {
                         BookItem::create([
                             'book_id' => $book->id,
@@ -263,7 +255,6 @@ new class extends Component
                         ]);
                     }
 
-                    // Log aktivitas penambahan buku
                     activity()
                         ->causedBy(auth()->user())
                         ->performedOn($book)
@@ -277,7 +268,6 @@ new class extends Component
                         ->log("Menambahkan buku {$book->title} beserta inventaris awal");
 
                 } else {
-                    // Edit hanya mengubah informasi buku
                     $book = Book::lockForUpdate()
                         ->findOrFail($this->bookId);
 
@@ -306,7 +296,6 @@ new class extends Component
                 }
             });
 
-            // Hapus gambar lama jika sudah diganti atau dihapus
             if (
                 $gambarLama &&
                 $gambarLama !== $gambarPath &&
@@ -340,7 +329,6 @@ new class extends Component
             );
 
         } catch (\Throwable $e) {
-            // Hapus file baru jika penyimpanan database gagal
             if ($gambarBaru) {
                 Storage::disk('public')->delete($gambarBaru);
             }
@@ -371,21 +359,18 @@ new class extends Component
                     ->lockForUpdate()
                     ->findOrFail($this->bookId);
 
-                // Lindungi buku yang memiliki riwayat peminjaman
                 if ($book->loans()->exists()) {
                     return 'has_loans';
                 }
 
                 $gambarYangDihapus = $book->gambar;
 
-                // Ambil ID batch yang terkait dengan buku
                 $batchIds = $book->bookItems()
                     ->pluck('purchase_batch_id')
                     ->filter()
                     ->unique()
                     ->values();
 
-                // Catat aktivitas sebelum menghapus data
                 activity()
                     ->causedBy(auth()->user())
                     ->performedOn($book)
@@ -397,10 +382,8 @@ new class extends Component
                     ])
                     ->log("Menghapus buku {$book->title} beserta inventarisnya");
 
-                // Hapus seluruh eksemplar buku
                 $book->bookItems()->delete();
 
-                // Hapus batch yang sudah tidak memiliki eksemplar
                 if ($batchIds->isNotEmpty()) {
                     PurchaseBatch::query()
                         ->whereIn('id', $batchIds)
@@ -408,7 +391,6 @@ new class extends Component
                         ->delete();
                 }
 
-                // Hapus buku utama
                 $book->delete();
 
                 return 'success';
@@ -427,7 +409,6 @@ new class extends Component
                 return;
             }
 
-            // Hapus file gambar setelah buku berhasil dihapus
             if (
                 $gambarYangDihapus &&
                 !Str::startsWith($gambarYangDihapus, ['http://', 'https://'])
@@ -518,18 +499,22 @@ new class extends Component
                                 @if ($book->gambar)
                                     <img
                                         src="{{ Str::startsWith($book->gambar, ['http://', 'https://']) ? $book->gambar : Storage::url($book->gambar) }}"
-                                        alt="Sampul {{ $book->title }}"
+                                        alt="{{ __('books.book_cover_alt') }} {{ $book->title }}"
                                         class="h-[105px] w-[75px] shrink-0 rounded-lg border border-zinc-200 object-cover shadow-sm dark:border-zinc-700"
                                         loading="lazy"
                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
                                     >
 
                                     <div class="hidden h-[105px] w-[75px] items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800">
-                                        <span class="text-xs text-zinc-400">No img</span>
+                                        <span class="text-xs text-zinc-400">
+                                            {{ __('books.no_image') }}
+                                        </span>
                                     </div>
                                 @else
                                     <div class="flex h-16 w-12 items-center justify-center rounded-md border border-dashed border-zinc-300 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800">
-                                        <span class="text-xs text-zinc-400">No img</span>
+                                        <span class="text-xs text-zinc-400">
+                                            {{ __('books.no_image') }}
+                                        </span>
                                     </div>
                                 @endif
                             </div>
@@ -632,7 +617,7 @@ new class extends Component
     {{-- MODAL TAMBAH DAN EDIT --}}
     <flux:modal
         name="book-form"
-        class="width: 95vw; max-width: 500px;"
+        class="w-[95vw] max-w-[500px]"
     >
         <form wire:submit="save" class="space-y-5">
 
@@ -643,8 +628,8 @@ new class extends Component
 
                 <flux:text size="sm" class="mt-1">
                     {{ $bookId
-                        ? 'Ubah informasi buku.'
-                        : 'Isi informasi buku dan inventaris awal.' }}
+                        ? __('books.edit_description')
+                        : __('books.add_description') }}
                 </flux:text>
             </div>
 
@@ -686,13 +671,18 @@ new class extends Component
                 {{-- UPLOAD GAMBAR BUKU --}}
                 <div class="space-y-3">
                     <flux:field>
-                        <flux:label>Gambar Sampul Buku</flux:label>
+                        <flux:label>
+                            {{ __('books.book_cover') }}
+                        </flux:label>
 
                         <label class="relative flex h-10 w-full cursor-pointer items-center gap-3 rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-500 shadow-sm transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800">
+
                             <flux:icon name="paper-clip" class="size-4" />
 
                             <span class="truncate">
-                                {{ $gambar ? $gambar->getClientOriginalName() : 'Pilih gambar buku...' }}
+                                {{ $gambar
+                                    ? $gambar->getClientOriginalName()
+                                    : __('books.choose_image') }}
                             </span>
 
                             <input
@@ -704,7 +694,7 @@ new class extends Component
                         </label>
 
                         <flux:description>
-                            Format JPG, JPEG, PNG, atau WEBP. Maksimal 2 MB.
+                            {{ __('books.image_requirements') }}
                         </flux:description>
 
                         @error('gambar')
@@ -714,35 +704,37 @@ new class extends Component
 
                     {{-- PREVIEW GAMBAR BARU --}}
                     @if ($gambar)
-                    <div class="space-y-2">
-                        <flux:text size="sm" class="font-medium">
-                            Preview gambar baru
-                        </flux:text>
+                        <div class="space-y-2">
+                            <flux:text size="sm" class="font-medium">
+                                {{ __('books.new_image_preview') }}
+                            </flux:text>
 
-                        <div wire:loading.remove wire:target="gambar">
-                            <img
-                                src="{{ $gambar->temporaryUrl() }}"
-                                alt="Preview gambar buku"
-                                class="h-36 w-24 rounded-lg border border-zinc-200 bg-white object-contain shadow-sm dark:border-zinc-700"
-                            />
-                        </div>
+                            <div wire:loading.remove wire:target="gambar">
+                                <img
+                                    src="{{ $gambar->temporaryUrl() }}"
+                                    alt="{{ __('books.book_cover_alt') }}"
+                                    class="h-36 w-24 rounded-lg border border-zinc-200 bg-white object-contain shadow-sm dark:border-zinc-700"
+                                />
+                            </div>
 
-                        <div wire:loading wire:target="gambar">
-                            <flux:text size="xs">Memuat preview gambar...</flux:text>
+                            <div wire:loading wire:target="gambar">
+                                <flux:text size="xs">
+                                    {{ __('books.loading_preview') }}
+                                </flux:text>
+                            </div>
                         </div>
-                    </div>
 
                     {{-- GAMBAR LAMA --}}
                     @elseif ($gambarSaatIni && !$hapusGambar)
                         <div class="space-y-2">
                             <flux:text size="sm" class="font-medium">
-                                Gambar saat ini
+                                {{ __('books.current_image') }}
                             </flux:text>
 
                             <img
                                 src="{{ Str::startsWith($gambarSaatIni, ['http://', 'https://']) ? $gambarSaatIni : Storage::url($gambarSaatIni) }}"
                                 class="h-36 w-24 rounded-lg border border-zinc-200 object-cover shadow-sm dark:border-zinc-700"
-                                alt="Sampul buku"
+                                alt="{{ __('books.book_cover_alt') }}"
                             />
 
                             <flux:button
@@ -752,14 +744,14 @@ new class extends Component
                                 icon="trash"
                                 wire:click="$set('hapusGambar', true)"
                             >
-                                Hapus gambar
+                                {{ __('books.remove_image') }}
                             </flux:button>
                         </div>
 
                     @elseif ($hapusGambar)
                         <div class="space-y-2">
                             <flux:text size="sm" class="text-red-500">
-                                Gambar lama akan dihapus setelah disimpan.
+                                {{ __('books.image_will_be_deleted') }}
                             </flux:text>
 
                             <flux:button
@@ -768,14 +760,14 @@ new class extends Component
                                 variant="ghost"
                                 wire:click="$set('hapusGambar', false)"
                             >
-                                Batalkan penghapusan
+                                {{ __('books.cancel_image_deletion') }}
                             </flux:button>
                         </div>
                     @endif
 
                     <div wire:loading wire:target="gambar">
                         <flux:text size="xs" class="text-zinc-500">
-                            Mengunggah gambar...
+                            {{ __('books.uploading_image') }}
                         </flux:text>
                     </div>
                 </div>
@@ -866,7 +858,7 @@ new class extends Component
                     </span>
 
                     <span wire:loading wire:target="save">
-                        Menyimpan...
+                        {{ __('books.saving') }}
                     </span>
                 </flux:button>
             </div>

@@ -625,42 +625,43 @@
                 </div>
 
                 {{-- DETAIL BUKU --}}
-                <div class="min-w-0 flex-1 space-y-4">
+                <div class="min-w-0 flex-1 space-y-5">
 
                     <div>
-                        <flux:heading size="lg">
+                        <flux:heading size="xl" class="font-semibold">
                             {{ $book->title }}
                         </flux:heading>
 
-                        <flux:text size="sm" class="mt-1">
+                        <flux:text class="mt-2 text-base">
                             {{ $book->published_year ?? '-' }}
                         </flux:text>
                     </div>
 
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-
-                        <div>
-                            <flux:text size="xs" class="text-zinc-500">
+                    <div class="space-y-4">
+                        <div class="space-y-1">
+                            <flux:text class="text-sm text-zinc-500">
                                 {{ __('inventory.author') }}
                             </flux:text>
 
-                            <flux:text class="font-medium">
+                            <flux:text class="text-base font-medium">
                                 {{ $book->author ?: '-' }}
-                            </flux:text>
-                            <flux:text size="xs" class="text-zinc-500">
-                                Penerbit
-                            </flux:text>
-
-                            <flux:text class="font-medium">
-                                {{ $book->publisher ?: '-' }}
                             </flux:text>
                         </div>
 
+                        <div class="space-y-1">
+                            <flux:text class="text-sm text-zinc-500">
+                                Penerbit
+                            </flux:text>
+
+                            <flux:text class="text-base font-medium">
+                                {{ $book->publisher ?: '-' }}
+                            </flux:text>
+                        </div>
                     </div>
 
-                    <div class="pt-1">
-                        <flux:badge color="zinc">
-                            <flux:icon name="book-open" class="mr-1 size-3.5" />
+                    <div class="pt-2">
+                        <flux:badge color="zinc" size="lg">
+                            <flux:icon name="book-open" class="mr-1 size-4" />
 
                             {{ __('inventory.total_copies') }}:
                             {{ number_format($this->stats['total']) }}
@@ -668,6 +669,7 @@
                     </div>
 
                 </div>
+
             </div>
         </div>
 

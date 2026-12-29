@@ -4,7 +4,6 @@ return [
     'dashboard' => 'Dasbor',
     'welcome' => 'Selamat datang di Dashboard!',
     'logout' => 'Keluar',
-    'welcome' => 'Selamat Datang',
     'dashboard_description' => 'Selamat datang di dashboard aplikasi perpustakaan.',
 
     'dashboard_badge' => 'Dashboard Perpustakaan',
