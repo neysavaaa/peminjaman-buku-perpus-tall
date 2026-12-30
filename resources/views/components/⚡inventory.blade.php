@@ -257,7 +257,7 @@
             $this->ensureStaff();
 
             $validated = $this->validate([
-                'quantity' => ['required', 'integer', 'min:1', 'max:500'],
+                'quantity' => ['required', 'integer', 'min:1', 'max:1000'],
                 'purchased_at' => ['required', 'date', 'before_or_equal:today'],
                 'supplier' => ['nullable', 'string', 'max:255'],
                 'notes' => ['nullable', 'string', 'max:1000'],
@@ -1214,9 +1214,10 @@
 
                 <flux:input
                     wire:model="quantity"
-                    type="number"
-                    min="1"
-                    max="500"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="4"
+                    x-on:input="$el.value = $el.value.replace(/[^0-9]/g, '').slice(0, 4)"
                     :label="__('inventory.quantity')"
                 />
 

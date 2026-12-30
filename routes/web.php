@@ -3,6 +3,10 @@
 
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Route;
+use App\DataTables\LoanDataTable;
+use App\DataTables\ReportDataTable;
+
+
 
 Route::get('/debug-ignition', function () {
     throw new Exception('Testing Laravel Ignition');
@@ -42,6 +46,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::livewire('users', 'users')->name('users');
         Route::livewire('/reports', 'reports')->name('reports');
+        Route::get('/reports/data', [ReportDataTable::class, 'ajax'])->name('reports.data');
         Route::livewire('/activity-logs', 'activity-logs')
             ->name('activity-logs');
     });
@@ -55,7 +60,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     // Semua role
-    Route::livewire('loans', 'loans')->name('loans');
-});
+    Route::livewire('loans', 'loans')
+        ->name('loans');
+
+    // DataTables AJAX
+    Route::get('/loans/data', [LoanDataTable::class, 'ajax'])
+        ->name('loans.data');
+
+    });
+
 
 require __DIR__.'/settings.php';

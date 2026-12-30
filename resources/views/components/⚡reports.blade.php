@@ -266,6 +266,7 @@ new class extends Component
             </label>
 
             <input
+                id="report-start-date"
                 type="date"
                 wire:model.live="tanggal_mulai"
                 class="border rounded-lg p-2"
@@ -278,6 +279,7 @@ new class extends Component
             </label>
 
             <input
+                id="report-end-date"
                 type="date"
                 wire:model.live="tanggal_selesai"
                 class="border rounded-lg p-2"
@@ -316,77 +318,135 @@ new class extends Component
 
     </div>
 
-    {{-- Jumlah Data --}}
-    <div class="mb-3 text-sm text-gray-500">
-        {{ __('reports.showing') }}
-        {{ $this->getLoans()->count() }}
-        {{ __('reports.records') }}
-    </div>
-
-    {{-- Tabel --}}
+    {{-- Tabel Laporan --}}
     <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
-
-        <table class="w-full text-sm">
-
+        <table
+            id="reports-table"
+            data-url="{{ route('reports.data') }}"
+            class="w-full text-sm"
+        >
             <thead class="bg-zinc-50 dark:bg-zinc-800">
-                <tr class="bg-zinc-50 dark:bg-zinc-800">
-                    <th class="px-4 py-3 text-left font-medium">{{ __('reports.number') }}</th>
-                    <th class="px-4 py-3 text-left font-medium">{{ __('reports.code') }}</th>
-                    <th class="px-4 py-3 text-left font-medium">{{ __('reports.borrower') }}</th>
-                    <th class="px-4 py-3 text-left font-medium">{{ __('reports.book') }}</th>
-                    <th class="px-4 py-3 text-left font-medium">{{ __('reports.borrow_date') }}</th>
-                    <th class="px-4 py-3 text-left font-medium">{{ __('reports.return_date') }}</th>
-                    <th class="px-4 py-3 text-left font-medium">{{ __('reports.fine') }}</th>
-                    <th class="px-4 py-3 text-left font-medium">{{ __('reports.status') }}</th>
+                <tr>
+                    <th class="px-4 py-3 text-left font-medium">
+                        {{ __('reports.number') }}
+                    </th>
+                    <th class="px-4 py-3 text-left font-medium">
+                        {{ __('reports.code') }}
+                    </th>
+                    <th class="px-4 py-3 text-left font-medium">
+                        {{ __('reports.borrower') }}
+                    </th>
+                    <th class="px-4 py-3 text-left font-medium">
+                        {{ __('reports.book') }}
+                    </th>
+                    <th class="px-4 py-3 text-left font-medium">
+                        {{ __('reports.borrow_date') }}
+                    </th>
+                    <th class="px-4 py-3 text-left font-medium">
+                        {{ __('reports.return_date') }}
+                    </th>
+                    <th class="px-4 py-3 text-left font-medium">
+                        {{ __('reports.fine') }}
+                    </th>
+                    <th class="px-4 py-3 text-left font-medium">
+                        {{ __('reports.status') }}
+                    </th>
                 </tr>
             </thead>
-
-            <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
-                @forelse ($this->getLoans() as $index => $loan)
-
-                    <tr class="border-b hover:bg-gray-50 dark:hover:bg-zinc-800">
-
-                        <td class="px-4 py-3">{{ $index + 1 }}</td>
-
-                        <td class="px-4 py-3">{{ $loan->kode }}</td>
-
-                        <td class="px-4 py-3">
-                            {{ $loan->user->name ?? '-' }}
-                        </td>
-
-                        <td class="px-4 py-3">
-                            {{ $loan->book->title ?? '-' }}
-                        </td>
-
-                        <td class="px-4 py-3">
-                            {{ $loan->tanggal_pinjam }}
-                        </td>
-
-                        <td class="px-4 py-3">
-                            {{ $loan->tanggal_kembali }}
-                        </td>
-
-                        <td class="px-4 py-3">
-                            Rp {{ number_format($loan->total_denda, 0, ',', '.') }}
-                        </td>
-
-                        <td class="px-4 py-3">
-                            {{ ucfirst($loan->status) }}
-                        </td>
-
-                    </tr>
-
-                @empty
-
-                    <tr>
-                        <td colspan="9" class="px-4 py-8 text-center text-zinc-500">
-                            {{ __('reports.no_data') }}
-                        </td>
-                    </tr>
-
-                @endforelse
-            </tbody>
-
+            <tbody></tbody>
         </table>
     </div>
+
+    @script
+    <script>
+        const tableElement = document.getElementById('reports-table');
+
+        const table = new DataTable(tableElement, {
+            processing: true,
+            serverSide: true,
+            responsive: false,
+
+            ajax: {
+                url: tableElement.dataset.url,
+                data: function (data) {
+                    data.tanggal_mulai = document.getElementById(
+                        'report-start-date'
+                    ).value;
+
+                    data.tanggal_selesai = document.getElementById(
+                        'report-end-date'
+                    ).value;
+                }
+            },
+
+            columns: [
+                {
+                    data: null,
+                    name: 'id',
+                    searchable: false,
+                    orderable: false,
+                    render: function (data, type, row, meta) {
+                        return meta.row + meta.settings._iDisplayStart + 1;
+                    }
+                },
+                {
+                    data: 'kode',
+                    name: 'kode'
+                },
+                {
+                    data: 'user_name',
+                    name: 'user_name'
+                },
+                {
+                    data: 'book_title',
+                    name: 'book_title'
+                },
+                {
+                    data: 'tanggal_pinjam',
+                    name: 'tanggal_pinjam'
+                },
+                {
+                    data: 'tanggal_kembali',
+                    name: 'tanggal_kembali'
+                },
+                {
+                    data: 'total_denda',
+                    name: 'total_denda'
+                },
+                {
+                    data: 'status_label',
+                    name: 'status'
+                }
+            ],
+
+            order: [[1, 'desc']],
+
+            pageLength: 10,
+
+            language: {
+                search: 'Cari:',
+                lengthMenu: 'Tampilkan _MENU_ data',
+                info: 'Menampilkan _START_ sampai _END_ dari _TOTAL_ data',
+                infoEmpty: 'Tidak ada data',
+                zeroRecords: 'Data tidak ditemukan',
+                emptyTable: 'Belum ada data laporan',
+                processing: 'Memuat data...',
+                paginate: {
+                    first: 'Pertama',
+                    last: 'Terakhir',
+                    next: 'Berikutnya',
+                    previous: 'Sebelumnya'
+                }
+            }
+        });
+
+        $wire.$watch('tanggal_mulai', () => {
+            table.ajax.reload();
+        });
+
+        $wire.$watch('tanggal_selesai', () => {
+            table.ajax.reload();
+        });
+    </script>
+    @endscript
 </div>

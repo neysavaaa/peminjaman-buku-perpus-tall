@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Models\Book;
@@ -890,217 +889,159 @@ public function showDetail(int $id): void
         @endif
     </div>
 
-    {{-- Search dan filter --}}
+
+    {{-- Search dan filter DataTables --}}
     <div class="mb-4 flex flex-col gap-3 sm:flex-row">
-        <flux:input
-            wire:model.live.debounce.300ms="search"
-            icon="magnifying-glass"
-            :placeholder="$this->isStaff
-                ? __('loans.search_staff')
-                : __('loans.search_member')"
-            class="flex-1"
-        />
+        <input
+            id="loan-search"
+            type="search"
+            placeholder="{{ $this->isStaff ? __('loans.search_staff') : __('loans.search_member') }}"
+            class="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 sm:flex-1"
+        >
 
-        <flux:select wire:model.live="filterStatus" class="sm:w-56">
-            <flux:select.option value="">
-                {{ __('loans.all_status') }}
-            </flux:select.option>
-
-            <flux:select.option value="menunggu">
-                {{ __('loans.pending') }}
-            </flux:select.option>
-
-            <flux:select.option value="dipinjam">
-                {{ __('loans.borrowed') }}
-            </flux:select.option>
-
-            <flux:select.option value="dikembalikan">
-                {{ __('loans.returned') }}
-            </flux:select.option>
-
-            <flux:select.option value="dibatalkan">
-                {{ __('loans.cancelled') }}
-            </flux:select.option>
-        </flux:select>
+        <select
+            id="loan-status"
+            class="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 sm:w-56"
+        >
+            <option value="">{{ __('loans.all_status') }}</option>
+            <option value="menunggu">{{ __('loans.pending') }}</option>
+            <option value="dipinjam">{{ __('loans.borrowed') }}</option>
+            <option value="dikembalikan">{{ __('loans.returned') }}</option>
+            <option value="dibatalkan">{{ __('loans.cancelled') }}</option>
+        </select>
     </div>
 
-    {{-- Tabel peminjaman --}}
-    <div class="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-700">
-        <table class="min-w-full divide-y divide-zinc-200 text-sm dark:divide-zinc-700">
+    {{-- Tabel DataTables --}}
+    <div
+        wire:ignore
+        class="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-700"
+    >
+        <table
+            id="loans-table"
+            data-url="{{ route('loans.data') }}"
+            class="min-w-full text-sm"
+        >
             <thead class="bg-zinc-50 dark:bg-zinc-800">
                 <tr>
-                    <th class="px-4 py-3 text-left font-medium text-zinc-600 dark:text-zinc-300">
-                        {{ __('loans.code') }}
-                    </th>
+                    <th>{{ __('loans.code') }}</th>
 
                     @if ($this->isStaff)
-                        <th class="px-4 py-3 text-left font-medium text-zinc-600 dark:text-zinc-300">
-                            {{ __('loans.borrower') }}
-                        </th>
+                        <th>{{ __('loans.borrower') }}</th>
                     @endif
 
-                    <th class="px-4 py-3 text-left font-medium text-zinc-600 dark:text-zinc-300">
-                        {{ __('loans.book') }}
-                    </th>
-
-                    <th class="px-4 py-3 text-left font-medium text-zinc-600 dark:text-zinc-300">
-                        {{ __('loans.borrow_date') }}
-                    </th>
-
-                    <th class="px-4 py-3 text-left font-medium text-zinc-600 dark:text-zinc-300">
-                        {{ __('loans.due_date') }}
-                    </th>
-
-                    <th class="px-4 py-3 text-left font-medium text-zinc-600 dark:text-zinc-300">
-                        {{ __('loans.return_date') }}
-                    </th>
-
-                    <th class="px-4 py-3 text-right font-medium text-zinc-600 dark:text-zinc-300">
-                        {{ __('loans.fine') }}
-                    </th>
-
-                    <th class="px-4 py-3 text-left font-medium text-zinc-600 dark:text-zinc-300">
-                        {{ __('loans.status') }}
-                    </th>
-
-                    <th class="px-4 py-3"></th>
+                    <th>{{ __('loans.book') }}</th>
+                    <th>{{ __('loans.borrow_date') }}</th>
+                    <th>{{ __('loans.due_date') }}</th>
+                    <th>{{ __('loans.return_date') }}</th>
+                    <th>{{ __('loans.fine') }}</th>
+                    <th>{{ __('loans.status') }}</th>
+                    <th>Aksi</th>
                 </tr>
             </thead>
-
-            <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
-                @forelse ($this->loans as $loan)
-                    <tr wire:key="loan-{{ $loan->id }}">
-                        <td class="px-4 py-3 font-mono text-xs text-zinc-900 dark:text-white">
-                            {{ $loan->kode }}
-                        </td>
-
-                        @if ($this->isStaff)
-                            <td class="px-4 py-3 text-zinc-600 dark:text-zinc-300">
-                                {{ $loan->user->name }}
-                            </td>
-                        @endif
-
-                        <td class="px-4 py-3 text-zinc-900 dark:text-white">
-                            {{ $loan->book->title }}
-                        </td>
-
-                        <td class="px-4 py-3 text-zinc-600 dark:text-zinc-300">
-                            {{ $loan->tanggal_pinjam->format('d M Y') }}
-                        </td>
-
-                        <td class="px-4 py-3 text-zinc-600 dark:text-zinc-300">
-                            {{ $loan->tanggal_kembali->format('d M Y') }}
-                        </td>
-
-                        <td class="px-4 py-3 text-zinc-600 dark:text-zinc-300">
-                            {{ $loan->tanggal_dikembalikan?->format('d M Y') ?? '-' }}
-                        </td>
-
-                        <td class="px-4 py-3 text-right text-zinc-600 dark:text-zinc-300">
-                            {{ $loan->total_denda > 0
-                                ? 'Rp '.number_format($loan->total_denda, 0, ',', '.')
-                                : '-' }}
-                        </td>
-
-                        <td class="px-4 py-3">
-                            <div class="flex flex-wrap gap-1">
-                                <flux:badge
-                                    size="sm"
-                                    :color="match($loan->status) {
-                                        'menunggu' => 'yellow',
-                                        'dipinjam' => 'blue',
-                                        'dikembalikan' => 'green',
-                                        default => 'zinc',
-                                    }"
-                                >
-                                    {{ match($loan->status) {
-                                        'menunggu' => __('loans.pending'),
-                                        'dipinjam' => __('loans.borrowed'),
-                                        'dikembalikan' => __('loans.returned'),
-                                        default => __('loans.cancelled'),
-                                    } }}
-                                </flux:badge>
-
-                                @if (
-                                    $loan->status === 'dipinjam' &&
-                                    $loan->tanggal_kembali->isPast() &&
-                                    ! $loan->tanggal_kembali->isToday()
-                                )
-                                    <flux:badge size="sm" color="red">
-                                        {{ __('loans.overdue') }}
-                                    </flux:badge>
-                                @endif
-                            </div>
-                        </td>
-
-                        {{-- Aksi --}}
-                        <td class="px-4 py-3">
-                            <div class="flex justify-end gap-2">
-                                <flux:button
-                                    size="sm"
-                                    variant="ghost"
-                                    icon="eye"
-                                    wire:click="showDetail({{ $loan->id }})"
-                                >
-                                    Detail
-                                </flux:button>
-                                @if ($this->isStaff)
-                                    @if ($loan->status === 'menunggu')
-                                        <flux:button
-                                            size="sm"
-                                            variant="primary"
-                                            wire:click="approve({{ $loan->id }})"
-                                        >
-                                            {{ __('loans.approve') }}
-                                        </flux:button>
-
-                                        <flux:button
-                                            size="sm"
-                                            variant="danger"
-                                            wire:click="reject({{ $loan->id }})"
-                                            wire:confirm="{{ __('loans.reject_confirm') }}"
-                                        >
-                                            {{ __('loans.reject') }}
-                                        </flux:button>
-                                    @elseif ($loan->status === 'dipinjam')
-                                        <flux:button
-                                            size="sm"
-                                            wire:click="confirmReturn({{ $loan->id }})"
-                                        >
-                                            {{ __('loans.return') }}
-                                        </flux:button>
-                                    @endif
-                                @elseif ($loan->status === 'menunggu')
-                                    <flux:button
-                                        size="sm"
-                                        variant="danger"
-                                        wire:click="cancel({{ $loan->id }})"
-                                        wire:confirm="{{ __('loans.cancel_confirm') }}"
-                                    >
-                                        {{ __('loans.cancel') }}
-                                    </flux:button>
-                                @endif
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td
-                            colspan="{{ $this->isStaff ? 9 : 8 }}"
-                            class="px-4 py-8 text-center text-zinc-500"
-                        >
-                            {{ __('loans.empty') }}
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
+            <tbody></tbody>
         </table>
     </div>
 
-    {{-- Pagination --}}
-    <div class="mt-4">
-        {{ $this->loans->links() }}
-    </div>
+
+    @script
+    <script>
+        const tableElement = document.getElementById('loans-table');
+
+        if (tableElement && !DataTable.isDataTable(tableElement)) {
+            const isStaff = @js($this->isStaff);
+
+            const columns = [
+                { data: 'kode', name: 'kode' },
+            ];
+
+            if (isStaff) {
+                columns.push({
+                    data: 'user_name',
+                    name: 'user_name',
+                });
+            }
+
+            columns.push(
+                    { data: 'book_title', name: 'book_title' },
+                    { data: 'tanggal_pinjam', name: 'tanggal_pinjam' },
+                    { data: 'tanggal_kembali', name: 'tanggal_kembali' },
+                    { data: 'tanggal_dikembalikan', name: 'tanggal_dikembalikan' },
+                    { data: 'total_denda', name: 'total_denda', orderable: false },
+                    { data: 'status_badge', name: 'status', orderable: false },
+                    { data: 'action', name: 'action', orderable: false, searchable: false }
+                );
+
+            const table = new DataTable(tableElement, {
+                processing: true,
+                serverSide: true,
+                pageLength: 10,
+                order: [[0, 'desc']],
+
+                ajax: {
+                    url: tableElement.dataset.url,
+                    data: function (d) {
+                        d.status = document.getElementById('loan-status').value;
+                    }
+                },
+
+                columns: columns,
+
+                language: {
+                    processing: 'Memuat data...',
+                    emptyTable: 'Belum ada data peminjaman',
+                    zeroRecords: 'Data tidak ditemukan',
+                    info: 'Menampilkan _START_ sampai _END_ dari _TOTAL_ data',
+                    infoEmpty: 'Tidak ada data',
+                    lengthMenu: 'Tampilkan _MENU_ data',
+                    search: 'Cari:',
+                    paginate: {
+                        first: 'Pertama',
+                        last: 'Terakhir',
+                        next: 'Berikutnya',
+                        previous: 'Sebelumnya'
+                    }
+                }
+            });
+
+            // Search
+            document.getElementById('loan-search')
+                .addEventListener('input', function () {
+                    table.search(this.value).draw();
+                });
+
+            // Filter status
+            document.getElementById('loan-status')
+                .addEventListener('change', function () {
+                    table.ajax.reload();
+                });
+
+            // Hubungkan tombol aksi dengan Livewire
+            tableElement.addEventListener('click', async function (event) {
+                const button = event.target.closest('[data-loan-action]');
+
+                if (!button) return;
+
+                const action = button.dataset.loanAction;
+                const id = Number(button.dataset.loanId);
+
+                if (!id) return;
+
+                if (
+                    ['reject', 'cancel'].includes(action) &&
+                    !confirm('Apakah kamu yakin melakukan tindakan ini?')
+                ) {
+                    return;
+                }
+
+                await $wire.call(action, id);
+
+                if (action !== 'showDetail') {
+                    table.ajax.reload(null, false);
+                }
+            });
+        }
+    </script>
+    @endscript
 
 
     {{-- Modal detail transaksi --}}
