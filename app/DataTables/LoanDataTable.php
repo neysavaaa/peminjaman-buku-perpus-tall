@@ -3,6 +3,7 @@
 namespace App\DataTables;
 
 use App\Models\Loan;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,7 +15,7 @@ class LoanDataTable
     {
         $user = auth()->user();
 
-        abort_unless($user, 401);
+        abort_unless($user instanceof User, 401);
 
         $isStaff = in_array($user->role, ['admin', 'petugas'], true);
 
@@ -53,11 +54,11 @@ class LoanDataTable
         return DataTables::eloquent($query)
 
             ->addColumn('user_name', function (Loan $loan) {
-                return e($loan->user?->name ?? '-');
+                return e($loan->user->name ?? '-');
             })
 
             ->addColumn('book_title', function (Loan $loan) {
-                return e($loan->book?->title ?? '-');
+                return e($loan->book->title ?? '-');
             })
 
             ->editColumn('tanggal_pinjam', function (Loan $loan) {

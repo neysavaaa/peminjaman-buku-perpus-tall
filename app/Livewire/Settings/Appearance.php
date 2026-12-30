@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Settings;
 
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -31,7 +32,7 @@ class Appearance extends Component
         $this->redirect(url()->previous());
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.settings.appearance');
     }

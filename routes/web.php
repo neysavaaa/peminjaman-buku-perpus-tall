@@ -1,12 +1,10 @@
 
 <?php
 
-use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Route;
 use App\DataTables\LoanDataTable;
 use App\DataTables\ReportDataTable;
-
-
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/debug-ignition', function () {
     throw new Exception('Testing Laravel Ignition');
@@ -67,7 +65,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/loans/data', [LoanDataTable::class, 'ajax'])
         ->name('loans.data');
 
-    });
-
+});
 
 require __DIR__.'/settings.php';

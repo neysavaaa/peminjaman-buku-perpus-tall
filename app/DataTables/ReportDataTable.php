@@ -49,10 +49,10 @@ class ReportDataTable
 
         return DataTables::eloquent($query)
             ->addColumn('user_name', function (Loan $loan) {
-                return e($loan->user?->name ?? '-');
+                return e($loan->user->name ?? '-');
             })
             ->addColumn('book_title', function (Loan $loan) {
-                return e($loan->book?->title ?? '-');
+                return e($loan->book->title ?? '-');
             })
             ->editColumn('tanggal_pinjam', function (Loan $loan) {
                 return $loan->tanggal_pinjam
